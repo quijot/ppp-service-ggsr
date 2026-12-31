@@ -50,6 +50,9 @@ services:
       - REDIS_URL=redis://redis:6379/0
       - PPP_DIR=/app/ppp
       - CSRS_USER_EMAIL=ppp@municipalidad.gob.ar
+      # Descarga de soluciones semanales (iws) del FTP IGN-Ar — valores en .env
+      - IGN_FTP_USER=${IGN_FTP_USER}
+      - IGN_FTP_PASS=${IGN_FTP_PASS}
     depends_on:
       redis:
         condition: service_healthy

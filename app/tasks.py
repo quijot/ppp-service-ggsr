@@ -103,6 +103,15 @@ def _save_pickle(filename: str, data) -> None:
     path.write_bytes(pickle.dumps(data))
 
 
+def _load_previous_ramsac() -> dict:
+    """Último ramsac conocido: Redis o, si está vacío, el pickle local."""
+    previous = _geodata_from_redis("ramsac")
+    if previous:
+        return previous
+    path = Path(cfg.data_dir) / "ramsac.pickle"
+    return pickle.loads(path.read_bytes()) if path.exists() else {}
+
+
 # ---------------------------------------------------------------------------
 # Tarea: update_geodata
 # ---------------------------------------------------------------------------
@@ -114,14 +123,22 @@ def update_geodata(self, full: bool = False, ramsac_only: bool = False):
     full=True        → bootstrap completo iws desde semana 1388 (FTP).
     full=False       → solo semanas nuevas desde geodata:last_week (incremental).
     """
-    from app.geodata_updater import fetch_ramsac, fetch_iws_incremental
+    from app.geodata_updater import fetch_iws_incremental, fetch_ramsac, merge_ramsac
     from gnsstime import gnsstime as gt
 
     _redis.set("geodata:updating", "1")
     try:
         # --- RAMSAC ---
         self.update_state(state="PROGRESS", meta={"step": "ramsac"})
-        ramsac = fetch_ramsac()
+        fresh = fetch_ramsac()
+        # Se lee después de la descarga (~1 min) para no pisar otro refresco simultáneo.
+        ramsac, kept = merge_ramsac(_load_previous_ramsac(), fresh)
+        if kept:
+            logger.warning(
+                "ramsac: incomplete download, kept previous data for %d EPs: %s",
+                len(kept),
+                ", ".join(kept),
+            )
         _geodata_to_redis("ramsac", ramsac)
         _save_pickle("ramsac.pickle", ramsac)
         n_alt = sum(1 for v in ramsac.values() if "alt" in v)

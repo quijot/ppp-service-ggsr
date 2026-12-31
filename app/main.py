@@ -8,6 +8,10 @@ Endpoints:
   GET  /api/status/{job_id} → polling JSON del estado
   POST /api/transform       → transformación directa ITRF→POSGAR07 (sin RINEX)
   GET  /como-funciona       → documentación técnica
+  GET  /validacion          → validación sobre EP (excluyéndola del cálculo)
+  GET  /api/validacion      → resultado de la validación para ?ep=EPGZ&wk=2446
+  GET  /api/validacion/eps  → EP disponibles
+  GET  /api/validacion/semanas → semanas GPS disponibles para ?ep=EPGZ
   GET  /health              → healthcheck
 """
 
@@ -20,7 +24,7 @@ from fastapi.templating import Jinja2Templates
 from celery.result import AsyncResult
 
 from app.config import get_settings
-from app.tasks import celery_app, process_rinex
+from app.tasks import _ensure_ppp_in_path, celery_app, process_rinex
 
 cfg = get_settings()
 
@@ -68,6 +72,11 @@ async def index(request: Request):
 @app.get("/como-funciona", response_class=HTMLResponse)
 async def como_funciona(request: Request):
     return templates.TemplateResponse("como_funciona.html", {"request": request})
+
+
+@app.get("/validacion", response_class=HTMLResponse)
+async def validacion(request: Request):
+    return templates.TemplateResponse("validacion.html", {"request": request})
 
 
 @app.get("/job/{job_id}", response_class=HTMLResponse)
@@ -216,6 +225,46 @@ async def transform_direct(
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+# ---------------------------------------------------------------------------
+# Validación sobre una EP, excluyéndola del cálculo
+# ---------------------------------------------------------------------------
+
+
+@app.get("/api/validacion/eps")
+def validation_stations():
+    _ensure_ppp_in_path()
+    from geodata import get_geodata
+
+    iws, ramsac = get_geodata()
+    with_solution = set().union(*iws.values())
+    return {"eps": sorted(with_solution & ramsac.keys())}
+
+
+@app.get("/api/validacion/semanas")
+def validation_weeks(ep: str):
+    _ensure_ppp_in_path()
+    from geodata import get_geodata
+    from validation import station_weeks
+
+    iws, _ = get_geodata()
+    return {"semanas": station_weeks(ep.strip().upper(), iws)}
+
+
+@app.get("/api/validacion")
+def validation_result(ep: str, wk: int):
+    _ensure_ppp_in_path()
+    from geodata import get_geodata
+    from validation import validate_station
+
+    iws, ramsac = get_geodata()
+    try:
+        return validate_station(ep.strip().upper(), wk, iws, ramsac)
+    except KeyError as e:
+        raise HTTPException(status_code=404, detail=e.args[0])
+    except RuntimeError as e:
+        raise HTTPException(status_code=422, detail=str(e))
 
 
 @app.get("/health")

@@ -1,1 +1,4 @@
+# Herramientas de desarrollo — NO se instalan en producción.
+# docker-compose.yml las incluye con el build arg INSTALL_DEV=true.
 ruff
+flower==2.2.0

@@ -12,6 +12,14 @@ WORKDIR /app
 COPY requirements.txt constraints.txt ./
 RUN pip install --no-cache-dir -r requirements.txt -c constraints.txt
 
+# Herramientas de desarrollo (ruff, flower): sólo si INSTALL_DEV=true (docker-compose).
+# En Railway queda en false y la imagen no cambia.
+ARG INSTALL_DEV=false
+COPY requirements-dev.txt ./
+RUN if [ "$INSTALL_DEV" = "true" ]; then \
+        pip install --no-cache-dir -r requirements-dev.txt -c constraints.txt; \
+    fi
+
 # Copiar código de la aplicación
 COPY app/ ./app/
 

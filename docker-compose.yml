@@ -25,13 +25,17 @@ services:
       retries: 5
 
   web:
-    build: .
+    build:
+      context: .
+      args:
+        INSTALL_DEV: "true"     # ruff + flower
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
     ports:
       - "8000:8000"
     volumes:
       - ./app:/app/app          # hot reload — cambios en código sin rebuild
       - ./ppp:/app/ppp          # módulos geodésicos y pickles
+      - ./ruff.toml:/app/ruff.toml:ro
     environment:
       - REDIS_URL=redis://redis:6379/0
       - PPP_DIR=/app/ppp
@@ -59,7 +63,10 @@ services:
 
   flower:
     # Dashboard de monitoreo de tareas Celery — solo desarrollo
-    build: .
+    build:
+      context: .
+      args:
+        INSTALL_DEV: "true"     # ruff + flower
     command: celery -A app.tasks.celery_app flower --port=5555
     ports:
       - "5555:5555"

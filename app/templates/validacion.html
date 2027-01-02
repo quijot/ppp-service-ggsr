@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Validación con EP — PPP Experimental GGSR</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛰️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d1117; --surface: #161b22; --border: #2d333b;
+      --accent: #3fb950; --accent2: #58a6ff; --warn: #d29922;
+      --text: #e6edf3; --muted: #8b949e;
+      --mono: 'Space Mono', monospace; --sans: 'DM Sans', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 15px; scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: var(--sans); font-weight: 300; line-height: 1.75; }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 2rem;
+      display: flex; align-items: center; gap: 1rem;
+      position: sticky; top: 0; background: var(--bg); z-index: 10;
+    }
+    header a { font-family: var(--mono); font-size: 0.7rem; color: var(--accent); text-decoration: none; }
+    header a:hover { text-decoration: underline; }
+    header .sep { color: var(--muted); }
+    header .page-title { font-family: var(--mono); font-size: 0.8rem; color: var(--text); }
+
+    .container { max-width: 780px; margin: 0 auto; padding: 3rem 2rem 6rem; }
+
+    .toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 3rem;
+    }
+    .toc h4 { font-family: var(--mono); font-size: 0.65rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.75rem; }
+    .toc ol { padding-left: 1.2rem; }
+    .toc li { margin: 0.3rem 0; }
+    .toc a { color: var(--accent2); text-decoration: none; font-size: 0.85rem; }
+    .toc a:hover { text-decoration: underline; }
+
+    h1 { font-family: var(--mono); font-size: 1.4rem; font-weight: 700; color: var(--accent); margin-bottom: 0.5rem; }
+    .lead { font-size: 1rem; color: var(--muted); font-style: italic; margin-bottom: 3rem; }
+
+    h2 {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin: 3rem 0 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    h2 .step-num {
+      display: inline-block;
+      background: var(--accent);
+      color: #0d1117;
+      font-size: 0.6rem;
+      padding: 1px 6px;
+      border-radius: 3px;
+      margin-right: 0.5rem;
+      vertical-align: middle;
+    }
+
+    p { margin-bottom: 1rem; color: var(--text); font-size: 0.92rem; }
+    strong { color: var(--accent2); font-weight: 500; }
+    em { color: var(--muted); }
+    code {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 3px;
+      color: var(--accent);
+    }
+
+    .formula {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent2);
+      border-radius: 4px;
+      padding: 1rem 1.25rem;
+      margin: 1.25rem 0;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      line-height: 1.8;
+      color: var(--text);
+    }
+    .formula .comment { color: var(--muted); font-style: italic; }
+
+    .callout {
+      background: rgba(88,166,255,0.06);
+      border: 1px solid rgba(88,166,255,0.2);
+      border-radius: 4px;
+      padding: 0.9rem 1.1rem;
+      margin: 1.25rem 0;
+      font-size: 0.88rem;
+    }
+    .callout.warn {
+      background: rgba(210,153,34,0.06);
+      border-color: rgba(210,153,34,0.25);
+    }
+    .callout strong { display: block; margin-bottom: 0.3rem; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
+    .callout.warn strong { color: var(--warn); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+      margin: 1.25rem 0;
+    }
+    th {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-align: left;
+      padding: 0.4rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 0.45rem 0.75rem;
+      border-bottom: 1px solid rgba(45,51,59,0.5);
+      vertical-align: top;
+    }
+    td:first-child { font-family: var(--mono); font-size: 0.75rem; color: var(--accent); }
+    tr:last-child td { border-bottom: none; }
+
+    .quality-table td:nth-child(2) { color: var(--muted); font-size: 0.8rem; }
+
+    .pipeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin: 1.5rem 0;
+    }
+    .pipeline-step {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid rgba(45,51,59,0.4);
+    }
+    .pipeline-step:last-child { border-bottom: none; }
+    .pipeline-num {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      flex-shrink: 0;
+      padding-top: 0.1rem;
+      width: 1.5rem;
+    }
+    .pipeline-text { font-size: 0.87rem; }
+    .pipeline-text strong { display: block; margin-bottom: 0.15rem; color: var(--text); }
+    .pipeline-text span { color: var(--muted); font-size: 0.82rem; }
+
+    form { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; margin: 1.5rem 0; }
+    label { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); display: grid; gap: 0.35rem; }
+    select, button { font-family: var(--mono); font-size: 0.85rem; padding: 0.55rem 0.8rem; border-radius: 4px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    button { background: var(--accent); border-color: var(--accent); color: #0d1117; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: 0.5; cursor: default; }
+    .scroll { overflow-x: auto; }
+    .scroll td, .scroll th { white-space: nowrap; }
+    .scroll td:not(:first-child) { font-family: var(--mono); font-size: 0.75rem; }
+    .key { font-family: var(--mono); font-size: 1.05rem; margin: 1.5rem 0 0.25rem; }
+    #msg { color: var(--warn); }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="/como-funciona#cv">← ¿Cómo funciona?</a>
+  <span class="sep">·</span>
+  <span class="page-title">Validación con EP</span>
+</header>
+
+<div class="container">
+  <h1>Validación con Estaciones Permanentes</h1>
+  <p class="lead">¿Cuánto se equivoca la transformación en un punto cuyo resultado ya conocemos?</p>
+
+  <p>De cada EP se conocen la entrada (solución semanal del IGN) y el resultado (coordenadas POSGAR07 oficiales). Acá se transforma la solución semanal de la EP elegida <strong>sin usar esa EP en el cálculo</strong>, como si fuera un punto cualquiera, y se compara con su coordenada oficial.</p>
+
+  <form id="form">
+    <label>Estación Permanente <select id="ep" required></select></label>
+    <label>Semana GPS (inicio) <select id="wk" required></select></label>
+    <button id="go" disabled>Calcular</button>
+  </form>
+  <p id="msg" role="status"></p>
+
+  <div id="out" hidden>
+    <p class="key" id="key"></p>
+    <p id="expected"></p>
+
+    <h2>Coordenadas</h2>
+    <div class="scroll"><table>
+      <thead><tr><th></th><th>Latitud (°)</th><th>Longitud (°)</th><th>Altura elip. (m)</th></tr></thead>
+      <tbody id="coords"></tbody>
+    </table></div>
+
+    <h2>Diferencias con la coordenada oficial (cm)</h2>
+    <div class="scroll"><table>
+      <thead><tr><th></th><th>Lat</th><th>Lon</th><th>Altura</th><th>Horizontal 2D</th><th>3D</th></tr></thead>
+      <tbody id="diffs"></tbody>
+    </table></div>
+
+    <h2>EP usadas en la interpolación</h2>
+    <p id="config"></p>
+    <div class="scroll"><table>
+      <thead><tr><th>EP</th><th>Distancia (km)</th></tr></thead>
+      <tbody id="eps"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const num = (v, d) => v == null ? 'n/d' : v.toFixed(d);
+const weekDate = wk => new Date(Date.UTC(1980, 0, 6 + 7 * wk))
+  .toLocaleDateString('es-AR', { timeZone: 'UTC' });
+let weeksRequest = 0, resultRequest = 0;
+
+async function getJSON(url) {
+  const r = await fetch(url);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'No se pudo completar la consulta.');
+  return data;
+}
+
+function rows(id, list) {
+  $(id).replaceChildren(...list.map(cells => {
+    const tr = document.createElement('tr');
+    cells.forEach(c => tr.insertCell().textContent = c);
+    return tr;
+  }));
+}
+
+// Descarta el resultado visible y cualquier respuesta todavía en viaje
+function clearResult() { resultRequest++; $('out').hidden = true; $('msg').textContent = ''; }
+
+async function loadWeeks(wanted) {
+  const id = ++weeksRequest;
+  clearResult();
+  $('go').disabled = true;
+  $('wk').replaceChildren();
+  try {
+    const { semanas } = await getJSON('/api/validacion/semanas?ep=' + encodeURIComponent($('ep').value));
+    if (id !== weeksRequest) return;
+    $('wk').replaceChildren(...semanas.map(w => new Option(`${w} (${weekDate(w)})`, w)));
+    if (semanas.includes(wanted)) $('wk').value = wanted;
+    $('go').disabled = !semanas.length;
+  } catch (e) {
+    if (id === weeksRequest) $('msg').textContent = e.message;
+  }
+}
+
+async function calculate() {
+  clearResult();
+  const id = resultRequest;
+  const query = new URLSearchParams({ ep: $('ep').value, wk: $('wk').value });
+  $('msg').textContent = 'Calculando…';
+  try {
+    const d = await getJSON('/api/validacion?' + query);
+    if (id !== resultRequest) return;
+    render(d);
+    history.replaceState(null, '', '?' + query);
+    $('msg').textContent = '';
+  } catch (e) {
+    if (id === resultRequest) $('msg').textContent = e.message;
+  }
+}
+
+function render(d) {
+  const coord = (name, c) => [name, num(c.lat, 9), num(c.lon, 9), num(c.alt, 4)];
+  const diff = (name, x) => [name, num(x.lat, 2), num(x.lon, 2), num(x.alt, 2), num(x.h2d, 2), num(x.v3d, 2)];
+  $('key').textContent = `Error real en ${d.ep}: ${num(d.diff_cm.h2d, 2)} cm horizontal, ` +
+    (d.diff_cm.alt == null ? 'altura n/d' : `${num(Math.abs(d.diff_cm.alt), 2)} cm en altura`);
+  $('expected').textContent = 'Error CV (promedio estimado para la zona): ' +
+    `${d.cv_error_cm == null ? 'n/d' : num(d.cv_error_cm, 2) + ' cm'} horizontal, ` +
+    `${d.cv_error_alt_cm == null ? 'n/d' : num(d.cv_error_alt_cm, 2) + ' cm'} en altura.`;
+  rows('coords', [
+    coord('Entrada (solución semanal)', d.input),
+    coord('Resultado POSGAR07', d.result),
+    coord('POSGAR07 oficial', d.official),
+  ]);
+  rows('diffs', [
+    diff('Resultado − oficial', d.diff_cm),
+    diff('Entrada − oficial', d.untransformed_diff_cm),
+  ]);
+  $('config').textContent = `n=${d.n_used}, p=${d.p_used}, elegidos entre ${d.n_ep_cv} EP en ${d.radius_km} km. ${d.ep} no participa.`;
+  rows('eps', Object.entries(d.ep_nearest).map(([ep, km]) => [ep, num(km, 1)]));
+  $('out').hidden = false;
+}
+
+$('ep').onchange = () => loadWeeks();
+$('wk').onchange = clearResult;
+$('form').onsubmit = e => { e.preventDefault(); calculate(); };
+
+(async () => {
+  const q = new URLSearchParams(location.search);
+  try {
+    const { eps } = await getJSON('/api/validacion/eps');
+    $('ep').replaceChildren(...eps.map(ep => new Option(ep, ep)));
+    const wanted = (q.get('ep') || '').toUpperCase();
+    if (eps.includes(wanted)) $('ep').value = wanted;
+    await loadWeeks(Number(q.get('wk')));
+    if (eps.includes(wanted) && $('wk').value === q.get('wk')) await calculate();
+  } catch (e) { $('msg').textContent = e.message; }
+})();
+</script>
+</body>
+</html>

@@ -31,3 +31,5 @@ Thumbs.db
 
 epgps
 data/iws
+# Caché de soluciones semanales descargadas del FTP IGN-Ar
+ppp/iws_crd/

@@ -112,7 +112,7 @@ Para actualizar una dependencia a propósito:
 3. Regenerar `constraints.txt` desde la nueva imagen:
    ```bash
    docker compose run --rm --no-deps web pip freeze \
-     | grep -viE '^(pip|setuptools|wheel|ruff)==' > constraints.txt
+     | grep -viE '^(pip|setuptools|wheel|ruff|flower|tornado|prometheus_client|humanize|pytz)==' > constraints.txt
    ```
 4. Revisar el diff de `constraints.txt` y commitear ambos archivos juntos.
 

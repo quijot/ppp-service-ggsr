@@ -160,6 +160,26 @@ def _fetch_geojson_or_kml() -> dict:
     return _parse_kml(kml_bytes)
 
 
+def merge_ramsac(previous: dict, fresh: dict) -> tuple[dict, list[str]]:
+    """Combina una descarga nueva con los datos previos sin perder calidad.
+
+    Si IGN-Ar falla a mitad de la descarga, fetch_ramsac() devuelve EPs sin alt
+    (rellenadas desde GeoJSON/KML) o directamente omite algunas. En esos casos se
+    conserva la entrada previa; en los demás prevalece la nueva.
+
+    Returns:
+        (ramsac combinado, EPs para las que se conservó la entrada previa)
+    """
+    merged = dict(fresh)
+    kept = []
+    for ep, old in previous.items():
+        new = fresh.get(ep)
+        if new is None or ("alt" in old and "alt" not in new):
+            merged[ep] = old
+            kept.append(ep)
+    return {ep: merged[ep] for ep in sorted(merged)}, sorted(kept)
+
+
 def fetch_ramsac() -> dict:
     """Descarga coordenadas POSGAR07 (lat, lon, alt) de las EP RAMSAC.
 
